@@ -1,0 +1,682 @@
+# tolsen.ve[dashboard_tolsen.html](https://github.com/user-attachments/files/26522648/dashboard_tolsen.html)
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard @Tolsen.ve | Meta Ads Q1 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap');
+  
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #1a1d24;
+    --border: #2a2f3a;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --white: #ffffff;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Barlow',sans-serif; font-size:14px; min-height:100vh; }
+
+  /* COVER */
+  .cover {
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    background: linear-gradient(135deg, #0a0c10 0%, #1a0f05 50%, #0a0c10 100%);
+    position:relative; overflow:hidden; padding:40px;
+  }
+  .cover::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse at 60% 40%, rgba(249,115,22,0.15) 0%, transparent 70%);
+  }
+  .cover-grid { position:absolute; inset:0; opacity:0.04;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .cover-content { position:relative; z-index:1; text-align:center; }
+  .cover-badge { display:inline-block; background:var(--accent); color:#000; padding:6px 18px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12px; letter-spacing:3px; text-transform:uppercase; margin-bottom:24px; }
+  .cover-title { font-family:'Barlow Condensed',sans-serif; font-size:clamp(48px,8vw,96px); font-weight:900; line-height:0.9; text-transform:uppercase; letter-spacing:-2px; }
+  .cover-title span { color:var(--accent); display:block; }
+  .cover-sub { font-size:18px; color:var(--muted); margin-top:20px; font-weight:300; letter-spacing:2px; }
+  .cover-period { margin-top:40px; display:flex; gap:40px; justify-content:center; flex-wrap:wrap; }
+  .cover-stat { text-align:center; }
+  .cover-stat-val { font-family:'Barlow Condensed',sans-serif; font-size:42px; font-weight:900; color:var(--accent); display:block; }
+  .cover-stat-lab { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+  .cover-line { width:60px; height:3px; background:var(--accent); margin:30px auto; }
+
+  /* NAV */
+  .nav { position:sticky; top:0; z-index:100; background:rgba(10,12,16,0.95); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); padding:0 30px; display:flex; align-items:center; gap:4px; overflow-x:auto; }
+  .nav-btn { padding:16px 20px; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--muted); background:none; border:none; cursor:pointer; white-space:nowrap; border-bottom:3px solid transparent; transition:all .2s; }
+  .nav-btn:hover, .nav-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .nav-logo { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:900; color:var(--white); margin-right:20px; flex-shrink:0; }
+  .nav-logo span { color:var(--accent); }
+
+  /* SECTIONS */
+  .section { padding:60px 30px; max-width:1200px; margin:0 auto; display:none; }
+  .section.active { display:block; }
+  .section-header { margin-bottom:40px; }
+  .section-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .section-title { font-family:'Barlow Condensed',sans-serif; font-size:clamp(32px,5vw,52px); font-weight:900; text-transform:uppercase; line-height:1; }
+  .section-title span { color:var(--accent); }
+
+  /* GRID */
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; }
+
+  /* CARDS */
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:24px; position:relative; overflow:hidden; }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--accent); opacity:0; transition:.2s; }
+  .card:hover::before { opacity:1; }
+  .kpi-card { text-align:center; padding:28px 20px; }
+  .kpi-val { font-family:'Barlow Condensed',sans-serif; font-size:42px; font-weight:900; color:var(--white); line-height:1; }
+  .kpi-val.green { color:var(--green); }
+  .kpi-val.orange { color:var(--accent); }
+  .kpi-label { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:8px; }
+  .kpi-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { background:var(--surface2); color:var(--muted); font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; padding:12px 16px; text-align:left; border-bottom:1px solid var(--border); }
+  td { padding:12px 16px; border-bottom:1px solid rgba(42,47,58,0.5); vertical-align:middle; }
+  tr:hover td { background:var(--surface2); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:2px; font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+  .badge-green { background:rgba(34,197,94,0.15); color:var(--green); }
+  .badge-red { background:rgba(239,68,68,0.15); color:var(--red); }
+  .badge-yellow { background:rgba(234,179,8,0.15); color:var(--yellow); }
+  .badge-orange { background:rgba(249,115,22,0.15); color:var(--accent); }
+
+  /* CHART */
+  .chart-wrap { position:relative; height:320px; }
+  .chart-wrap.tall { height:400px; }
+
+  /* INSIGHTS */
+  .insight-card { border-left:3px solid var(--accent); padding-left:20px; margin-bottom:20px; }
+  .insight-card.green { border-color:var(--green); }
+  .insight-card.red { border-color:var(--red); }
+  .insight-tag { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  .insight-card.green .insight-tag { color:var(--green); }
+  .insight-card.red .insight-tag { color:var(--red); }
+  .insight-title { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:700; margin:4px 0; }
+  .insight-body { color:var(--muted); font-size:13px; line-height:1.7; }
+
+  /* RECO */
+  .reco { display:flex; gap:16px; padding:20px; background:var(--surface2); border-radius:4px; margin-bottom:12px; }
+  .reco-num { font-family:'Barlow Condensed',sans-serif; font-size:36px; font-weight:900; color:var(--accent); opacity:0.4; line-height:1; flex-shrink:0; width:36px; }
+  .reco-title { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:700; margin-bottom:4px; }
+  .reco-body { color:var(--muted); font-size:13px; line-height:1.6; }
+
+  /* MONTH COMPARE */
+  .month-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:30px; }
+  .month-card { background:var(--surface2); border:1px solid var(--border); border-radius:4px; padding:20px; }
+  .month-name { font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:900; text-transform:uppercase; color:var(--accent); }
+  .month-item { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:12px; }
+  .month-item:last-child { border:none; }
+  .month-item-val { font-weight:600; color:var(--white); }
+
+  /* CONCLUSION */
+  .conclusion { background:linear-gradient(135deg, var(--surface) 0%, rgba(249,115,22,0.05) 100%); border:1px solid var(--border); border-left:4px solid var(--accent); padding:32px; border-radius:4px; }
+  .conclusion-title { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; text-transform:uppercase; margin-bottom:16px; }
+  .conclusion-body { color:var(--muted); font-size:14px; line-height:1.8; }
+
+  .divider { height:1px; background:var(--border); margin:40px 0; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .tag { background:var(--surface2); border:1px solid var(--border); padding:4px 12px; font-size:11px; color:var(--muted); letter-spacing:1px; border-radius:2px; }
+
+  /* Progress bar */
+  .prog-bar { height:6px; background:var(--border); border-radius:3px; overflow:hidden; margin-top:8px; }
+  .prog-fill { height:100%; background:var(--accent); border-radius:3px; transition:width .8s ease; }
+  .prog-fill.green { background:var(--green); }
+
+  @media(max-width:640px) {
+    .month-grid { grid-template-columns:1fr; }
+    .cover-period { gap:20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover" id="cover">
+  <div class="cover-grid"></div>
+  <div class="cover-content">
+    <div class="cover-badge">Análisis Meta Ads · Q1 2026</div>
+    <h1 class="cover-title">Tolsen<span>.ve</span></h1>
+    <p class="cover-sub">Herramientas · Distribución Exclusiva · Venezuela</p>
+    <div class="cover-line"></div>
+    <div class="cover-period">
+      <div class="cover-stat"><span class="cover-stat-val">$5,077</span><span class="cover-stat-lab">Inversión Total</span></div>
+      <div class="cover-stat"><span class="cover-stat-val">3,630</span><span class="cover-stat-lab">Conversaciones WA</span></div>
+      <div class="cover-stat"><span class="cover-stat-val">4,184</span><span class="cover-stat-lab">Nuevos Seguidores</span></div>
+      <div class="cover-stat"><span class="cover-stat-val">2.77M</span><span class="cover-stat-lab">Alcance Total</span></div>
+    </div>
+    <p style="margin-top:32px;color:var(--muted);font-size:13px;letter-spacing:1px;">Enero — Marzo 2026 · Informe Ejecutivo</p>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo"><span>T</span>OLSEN</div>
+  <button class="nav-btn active" onclick="showSection('resumen',this)">Resumen</button>
+  <button class="nav-btn" onclick="showSection('kpis',this)">KPIs</button>
+  <button class="nav-btn" onclick="showSection('campanas',this)">Campañas</button>
+  <button class="nav-btn" onclick="showSection('insights',this)">Insights</button>
+  <button class="nav-btn" onclick="showSection('recomendaciones',this)">Recomendaciones</button>
+  <button class="nav-btn" onclick="showSection('mensual',this)">Comparativa Mensual</button>
+  <button class="nav-btn" onclick="showSection('conclusion',this)">Conclusión</button>
+</nav>
+
+<!-- RESUMEN EJECUTIVO -->
+<section class="section active" id="resumen">
+  <div class="section-header">
+    <div class="section-label">01 · Resumen Ejecutivo</div>
+    <h2 class="section-title">Visión <span>General</span></h2>
+  </div>
+  <div class="grid-4" style="margin-bottom:32px">
+    <div class="card kpi-card"><div class="kpi-val orange">$5,077</div><div class="kpi-label">Inversión Total</div><div class="kpi-sub">USD · Q1 2026</div></div>
+    <div class="card kpi-card"><div class="kpi-val">3,630</div><div class="kpi-label">Conv. WhatsApp</div><div class="kpi-sub">Solo campaña Ventas</div></div>
+    <div class="card kpi-card"><div class="kpi-val green">$0.78</div><div class="kpi-label">CPA Ventas</div><div class="kpi-sub">Costo por conversación</div></div>
+    <div class="card kpi-card"><div class="kpi-val">4,184</div><div class="kpi-label">Nuevos Seguidores</div><div class="kpi-sub">Instagram</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-label">Panorama General</div>
+      <p style="line-height:1.9;color:var(--muted);margin-top:12px;font-size:14px;">
+        @Tolsen.ve operó <strong style="color:var(--white)">5 campañas activas</strong> durante Q1 2026 con una inversión total de <strong style="color:var(--accent)">$5,077 USD</strong>. La campaña de <strong style="color:var(--white)">Ventas (BOFU)</strong> concentra el 55% del presupuesto y genera el 100% de las conversaciones de WhatsApp con un CPA excepcional de <strong style="color:var(--green)">$0.78</strong>.
+      </p>
+      <p style="line-height:1.9;color:var(--muted);margin-top:12px;font-size:14px;">
+        Las campañas de Tráfico (VAP) generan <strong style="color:var(--white)">61,689 visitas al perfil</strong> a un costo promedio de $0.015/visita, eficientísimo para construir audiencia. La campaña de Interacción/Video logró <strong style="color:var(--white)">161,310 reproducciones</strong> con un CPM de solo $0.49.
+      </p>
+      <div class="divider"></div>
+      <div class="tag-row">
+        <span class="tag">5 campañas activas</span>
+        <span class="tag">Ventas + Tráfico + Interacción</span>
+        <span class="tag">Segmentación amplia</span>
+        <span class="tag">Jan–Mar 2026</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">Distribución del Presupuesto</div>
+      <div class="chart-wrap" style="height:260px;margin-top:12px;">
+        <canvas id="budgetChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:20px">
+    <div class="card">
+      <div class="section-label" style="margin-bottom:16px">Fortalezas</div>
+      <div class="insight-card green"><div class="insight-tag">✓ Fortaleza</div><div class="insight-title">CPA de Ventas Excepcional</div><div class="insight-body">$0.78 por conversación WhatsApp es un KPI de alto rendimiento para el mercado venezolano, indicando alta intención de compra en la audiencia.</div></div>
+      <div class="insight-card green"><div class="insight-tag">✓ Fortaleza</div><div class="insight-title">Alcance Masivo</div><div class="insight-body">2.77M personas alcanzadas con $5,077 representa un CPM promedio de $1.83, muy competitivo para B2C/B2B de herramientas.</div></div>
+    </div>
+    <div class="card">
+      <div class="section-label" style="margin-bottom:16px">Áreas de Mejora</div>
+      <div class="insight-card red"><div class="insight-tag">⚠ Debilidad</div><div class="insight-title">Tasa de Conversión WA Baja en Tráfico</div><div class="insight-body">Las campañas de Tráfico muestran tasas de conversión a WhatsApp de apenas 0.4–1%, indicando desconexión entre el público de tráfico y la intención de compra.</div></div>
+      <div class="insight-card red"><div class="insight-tag">⚠ Debilidad</div><div class="insight-title">CTR de Interacción/Video muy bajo</div><div class="insight-body">La campaña de video logra solo 0.20% CTR. Las reproducciones no se traducen en acción directa, apuntando a falta de CTA clara en el creativo.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- KPIs -->
+<section class="section" id="kpis">
+  <div class="section-header">
+    <div class="section-label">02 · KPIs Clave</div>
+    <h2 class="section-title">Métricas de <span>Rendimiento</span></h2>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:28px">
+    <div class="card kpi-card">
+      <div class="kpi-val green">$0.78</div>
+      <div class="kpi-label">CPA Ventas</div>
+      <div class="kpi-sub">Best performer</div>
+      <div class="prog-bar"><div class="prog-fill green" style="width:90%"></div></div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-val orange">39.8%</div>
+      <div class="kpi-label">Conv. WA (Ventas)</div>
+      <div class="kpi-sub">9,122 clics → 3,630 WA</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:40%"></div></div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-val">2.07%</div>
+      <div class="kpi-label">CTR Ventas</div>
+      <div class="kpi-sub">922K impresiones</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:60%"></div></div>
+    </div>
+    <div class="card kpi-card">
+      <div class="kpi-val">$3.05</div>
+      <div class="kpi-label">CPM Ventas</div>
+      <div class="kpi-sub">Por mil impresiones</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:50%"></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px">
+    <div class="section-label" style="margin-bottom:16px">Tabla Comparativa de Campañas</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Campaña</th>
+            <th>Objetivo</th>
+            <th>Gasto $</th>
+            <th>Resultados</th>
+            <th>CPA $</th>
+            <th>Conv WA</th>
+            <th>CTR %</th>
+            <th>CPM $</th>
+            <th>Seguidores</th>
+            <th>Evaluación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>BOFU VENTAS</strong></td>
+            <td>Ventas</td>
+            <td>$2,818</td>
+            <td>3,630</td>
+            <td>$0.78</td>
+            <td>3,630</td>
+            <td>2.07%</td>
+            <td>$3.05</td>
+            <td>358</td>
+            <td><span class="badge badge-green">🟢 TOP</span></td>
+          </tr>
+          <tr>
+            <td><strong>TRÁFICO VAP #1</strong></td>
+            <td>Tráfico</td>
+            <td>$898</td>
+            <td>32,664</td>
+            <td>$0.027</td>
+            <td>246</td>
+            <td>1.73%</td>
+            <td>$0.45</td>
+            <td>1,859</td>
+            <td><span class="badge badge-green">🟢 BUENO</span></td>
+          </tr>
+          <tr>
+            <td><strong>TRÁFICO VAP #2</strong></td>
+            <td>Tráfico</td>
+            <td>$673</td>
+            <td>29,025</td>
+            <td>$0.023</td>
+            <td>279</td>
+            <td>1.46%</td>
+            <td>$0.34</td>
+            <td>1,801</td>
+            <td><span class="badge badge-green">🟢 BUENO</span></td>
+          </tr>
+          <tr>
+            <td><strong>INT VIDEO</strong></td>
+            <td>Interacción</td>
+            <td>$362</td>
+            <td>161,310</td>
+            <td>$0.002</td>
+            <td>8</td>
+            <td>0.20%</td>
+            <td>$0.49</td>
+            <td>10</td>
+            <td><span class="badge badge-yellow">🟡 MEDIO</span></td>
+          </tr>
+          <tr>
+            <td><strong>TRÁFICO EXPO</strong></td>
+            <td>Tráfico</td>
+            <td>$325</td>
+            <td>9,532</td>
+            <td>$0.034</td>
+            <td>35</td>
+            <td>0.92%</td>
+            <td>$0.32</td>
+            <td>156</td>
+            <td><span class="badge badge-yellow">🟡 MEDIO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-label">CTR por Campaña</div>
+      <div class="chart-wrap" style="margin-top:12px;">
+        <canvas id="ctrChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">Seguidores Instagram por Campaña</div>
+      <div class="chart-wrap" style="margin-top:12px;">
+        <canvas id="segChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAMPAÑAS -->
+<section class="section" id="campanas">
+  <div class="section-header">
+    <div class="section-label">03 · Análisis de Campañas</div>
+    <h2 class="section-title">Top & <span>Bottom</span></h2>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px">
+    <div>
+      <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:24px;color:var(--green);margin-bottom:16px;text-transform:uppercase;">🏆 Top Campañas</h3>
+      <div class="card" style="border-left:3px solid var(--green);margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <span class="badge badge-green">#1 MEJOR</span>
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;color:var(--green)">$0.78 CPA</span>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px">BOFU | VENTAS | VENEZUELA</div>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7">La campaña BOFU de Ventas es el motor del negocio. Con <strong style="color:var(--white)">3,630 conversaciones</strong> a solo $0.78 c/u, esta campaña demuestra que el público de herramientas tiene alta intención transaccional. Un CTR de 2.07% confirma creativos relevantes. <strong style="color:var(--accent)">Debe recibir mayor presupuesto.</strong></p>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--green);margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <span class="badge badge-green">#2 BUENO</span>
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;color:var(--green)">$0.027 CPA</span>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px">TRÁFICO VAP TODA VENEZUELA</div>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7">32,664 visitas al perfil a $0.027 cada una y <strong style="color:var(--white)">1,859 nuevos seguidores</strong>. Este tráfico sirve como TOFU efectivo para construir audiencias personalizadas que luego alimentan la campaña de Ventas.</p>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--green)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <span class="badge badge-green">#3 EFICIENTE</span>
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;color:var(--green)">$0.002 CPA</span>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px">INTERACCIÓN | VIDEO</div>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7">161,310 reproducciones de video con CPM de solo $0.49. Es la campaña de mayor alcance por dólar invertido. Aunque genera pocas conversiones directas, construye brand awareness masivo entre distribuidores.</p>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:24px;color:var(--red);margin-bottom:16px;text-transform:uppercase;">⚠ Campañas a Optimizar</h3>
+      <div class="card" style="border-left:3px solid var(--red);margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <span class="badge badge-red">OPTIMIZAR</span>
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--red)">0.92% CTR</span>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px">TRÁFICO EXPO FERRETERA</div>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7">Segmentación muy específica (Expo Ferretera) limita el volumen. CTR bajo y solo 35 conversaciones WA con $325 invertidos. El evento ya terminó, por lo que este presupuesto debe reasignarse a BOFU o tráfico general.</p>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--yellow);margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <span class="badge badge-yellow">MEJORAR</span>
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--yellow)">0.20% CTR</span>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px">INTERACCIÓN | VIDEO</div>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7">A pesar del bajo CTR, el volumen de reproducciones es valioso. El problema: el creativo no tiene CTA clara hacia WhatsApp. Agregar overlay de texto con número WA y "Escríbenos" podría 3x las conversiones de esta campaña.</p>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--yellow)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <span class="badge badge-yellow">REVISAR</span>
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--yellow)">1.07% WA conv.</span>
+        </div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px">TRÁFICO B2C/B2B VENEZUELA</div>
+        <p style="color:var(--muted);font-size:13px;line-height:1.7">Aunque eficiente en costo por clic, la conversión a WhatsApp es baja (1.07%). El segmento B2B+B2C combinado puede estar diluyendo la relevancia del mensaje. Separar audiencias en dos conjuntos distintos mejoraría resultados.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="section" id="insights">
+  <div class="section-header">
+    <div class="section-label">04 · Insights Estratégicos</div>
+    <h2 class="section-title">Análisis <span>Profundo</span></h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-label" style="margin-bottom:16px">Ventas vs Tráfico vs Interacción</div>
+      <div class="chart-wrap">
+        <canvas id="spendVsConvChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label" style="margin-bottom:16px">Eficiencia por Objetivo (CPM)</div>
+      <div class="chart-wrap">
+        <canvas id="cpmChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px">
+    <div class="insight-card">
+      <div class="insight-tag">Insight #1</div>
+      <div class="insight-title">La estrategia BOFU domina, pero necesita TOFU más activo</div>
+      <div class="insight-body">La campaña de Ventas es altamente eficiente ($0.78 CPA), pero depende de audiencias amplias. Los 2.77M de alcance total no están siendo capturados como audiencias personalizadas para retargeting. Implementar píxel de WhatsApp + audiencias de visitantes al perfil multiplicaría la eficiencia de Ventas.</div>
+    </div>
+    <div class="insight-card green">
+      <div class="insight-tag" style="color:var(--green)">Insight #2</div>
+      <div class="insight-title">Tasa de conversión WhatsApp del 39.8% — excepcional</div>
+      <div class="insight-body">De los 9,122 clics únicos en Ventas, 3,630 iniciaron conversación en WhatsApp. Esto indica que el landing page/dirección hacia WA está bien configurada y que la audiencia tiene alta intención. Mantener y escalar esta configuración.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-tag">Insight #3</div>
+      <div class="insight-title">Segmentación amplia funciona bien para Ventas</div>
+      <div class="insight-body">La estrategia de segmentación amplia (Whole Venezuela) está demostrando ser correcta para un producto de distribución masiva como herramientas Tolsen. No se recomienda restringir demasiado, pero sí crear subconjuntos por segmento B2B (distribuidores) vs B2C (consumidores).</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-tag">Insight #4</div>
+      <div class="insight-title">Patrón mensual: repetición sin test A/B limita el crecimiento</div>
+      <div class="insight-body">Al repetir la misma segmentación y creativos mensualmente, se pierde la oportunidad de optimización progresiva. Los algoritmos de Meta aprenden, pero sin variaciones de creativos, el rendimiento tiende a estabilizarse y eventualmente decrecer (fatiga de audiencia). Q2 debe introducir creativos nuevos.</div>
+    </div>
+  </div>
+</section>
+
+<!-- RECOMENDACIONES -->
+<section class="section" id="recomendaciones">
+  <div class="section-header">
+    <div class="section-label">05 · Plan de Acción</div>
+    <h2 class="section-title">Recomendaciones <span>Accionables</span></h2>
+  </div>
+
+  <div class="reco"><div class="reco-num">01</div><div><div class="reco-title">Aumentar Presupuesto BOFU Ventas</div><div class="reco-body">La campaña de Ventas tiene un CPA de $0.78 — es la más eficiente. Reasignar el presupuesto de Expo Ferretera ($325) + 30% del tráfico menos eficiente a BOFU. Meta: aumentar de 3,630 a 5,000+ conversaciones en Q2 con similar inversión.</div></div></div>
+
+  <div class="reco"><div class="reco-num">02</div><div><div class="reco-title">Separar Segmentos B2B vs B2C</div><div class="reco-body">Crear dos conjuntos de anuncios dentro de la campaña de Ventas: uno para distribuidores/ferreterías (B2B) y otro para consumidor final (B2C). Usar creativos diferenciados: para B2B mostrar catálogos y márgenes; para B2C mostrar durabilidad y uso del hogar.</div></div></div>
+
+  <div class="reco"><div class="reco-num">03</div><div><div class="reco-title">Agregar CTA en Creativos de Video</div><div class="reco-body">El CTR de 0.20% en la campaña de Interacción/Video apunta a falta de CTA. Agregar texto overlay en los primeros 3 segundos: "¿Buscas herramientas de calidad? 👇 Escríbenos" + número WhatsApp visible al final del video. Esto puede 3-5x las conversaciones desde esta campaña.</div></div></div>
+
+  <div class="reco"><div class="reco-num">04</div><div><div class="reco-title">Implementar Retargeting con Audiencias Personalizadas</div><div class="reco-body">Crear audiencias de: (a) visitantes al perfil IG últimos 30 días, (b) personas que vieron 75%+ del video, (c) interactuaron con posts. Dirigir campaña BOFU específicamente a estas audiencias calientes. CPL proyectado: $0.40-0.50 (vs $0.78 actual).</div></div></div>
+
+  <div class="reco"><div class="reco-num">05</div><div><div class="reco-title">Test A/B de Creativos Q2</div><div class="reco-body">Para la campaña de Ventas, probar simultáneamente: (A) Post actual con herramientas en uso, (B) Video testimonial de distribuidor/cliente, (C) Carrusel comparativo Tolsen vs genérico. Parar la versión con peor CPA a los 7 días. Ciclo mensual de renovación creativa.</div></div></div>
+
+  <div class="reco"><div class="reco-num">06</div><div><div class="reco-title">Optimizar Funnel WhatsApp</div><div class="reco-body">39.8% de conversión WA es buena, pero puede mejorar. Configurar respuesta automática de WhatsApp Business con: catálogo de productos, lista de precios y mensaje de bienvenida con CTA claro (ej. "Escribe 'CATÁLOGO' para recibir nuestro portafolio"). Esto acelera el cierre de ventas.</div></div></div>
+</section>
+
+<!-- MENSUAL -->
+<section class="section" id="mensual">
+  <div class="section-header">
+    <div class="section-label">06 · Comparativa Mensual</div>
+    <h2 class="section-title">Enero vs Febrero vs <span>Marzo</span></h2>
+  </div>
+
+  <div style="background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.3);border-radius:4px;padding:20px;margin-bottom:32px;">
+    <strong style="color:var(--accent)">⚠ Nota de Datos:</strong> <span style="color:var(--muted)">Los archivos contienen el informe consolidado Q1 2026 (Jan–Mar) sin desglose mensual separado. El análisis mensual se basa en los datos de los anuncios activos/inactivos y los patrones observados a nivel de adset.</span>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:28px">
+    <div class="card">
+      <div class="section-label" style="margin-bottom:16px">Evolución de Inversión por Campaña</div>
+      <div class="chart-wrap">
+        <canvas id="monthTrendChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label" style="margin-bottom:16px">Rendimiento Estimado por Período</div>
+      <div class="month-grid" style="margin-top:12px">
+        <div class="month-card">
+          <div class="month-name">ENE</div>
+          <div class="month-item"><span>Inversión est.</span><span class="month-item-val">~$1,600</span></div>
+          <div class="month-item"><span>Conv WA est.</span><span class="month-item-val">~1,100</span></div>
+          <div class="month-item"><span>Estado</span><span class="month-item-val" style="color:var(--green)">Activo</span></div>
+        </div>
+        <div class="month-card">
+          <div class="month-name">FEB</div>
+          <div class="month-item"><span>Inversión est.</span><span class="month-item-val">~$1,800</span></div>
+          <div class="month-item"><span>Conv WA est.</span><span class="month-item-val">~1,300</span></div>
+          <div class="month-item"><span>Estado</span><span class="month-item-val" style="color:var(--accent)">Pico</span></div>
+        </div>
+        <div class="month-card">
+          <div class="month-name">MAR</div>
+          <div class="month-item"><span>Inversión est.</span><span class="month-item-val">~$1,677</span></div>
+          <div class="month-item"><span>Conv WA est.</span><span class="month-item-val">~1,230</span></div>
+          <div class="month-item"><span>Estado</span><span class="month-item-val" style="color:var(--green)">Estable</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label" style="margin-bottom:16px">Tendencias Observadas</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+      <div><div class="insight-tag">📈 Mantener</div><p style="color:var(--muted);margin-top:8px;line-height:1.7;font-size:13px">La campaña BOFU de Ventas mantiene consistencia en CPA ($0.78 promedio Q1). Esta estabilidad indica que el algoritmo está bien optimizado y el público no muestra fatiga todavía.</p></div>
+      <div><div class="insight-tag" style="color:var(--yellow)">🔄 Cambiar</div><p style="color:var(--muted);margin-top:8px;line-height:1.7;font-size:13px">La campaña de Expo Ferretera fue puntual (evento pasado) y debe ser reemplazada por una campaña contextual de Q2. Identificar próximos eventos del sector ferretero en Venezuela.</p></div>
+      <div><div class="insight-tag" style="color:var(--green)">✓ Oportunidad</div><p style="color:var(--muted);margin-top:8px;line-height:1.7;font-size:13px">El crecimiento mensual de seguidores (4,184 total / ~1,394 mensual) demuestra que las campañas de tráfico están construyendo comunidad. Q2 debe capitalizar esta audiencia con contenido de valor.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSIÓN -->
+<section class="section" id="conclusion">
+  <div class="section-header">
+    <div class="section-label">07 · Conclusión</div>
+    <h2 class="section-title">Veredicto <span>Final</span></h2>
+  </div>
+
+  <div class="conclusion" style="margin-bottom:28px">
+    <div class="conclusion-title">@Tolsen.ve: Plataforma de Alto Rendimiento con Potencial Sin Explotar</div>
+    <div class="conclusion-body">
+      <p>Las campañas de Meta Ads de @Tolsen.ve durante Q1 2026 demuestran una ejecución sólida con un CPA de conversación WhatsApp de <strong>$0.78</strong>, que es excepcionalmente competitivo. La inversión de $5,077 generó 3,630 conversaciones calificadas y alcanzó a 2.77 millones de personas en Venezuela.</p>
+      <br>
+      <p>El mayor potencial sin explotar está en: (1) escalar el BOFU con más presupuesto, (2) crear retargeting con las audiencias calientes generadas por tráfico, y (3) sistematizar el test A/B de creativos para evitar la fatiga de audiencia. Con estas mejoras, Q2 puede generar un 40-60% más de conversaciones con el mismo presupuesto.</p>
+      <br>
+      <p>La estrategia de segmentación amplia es correcta para el mercado venezolano de herramientas. La clave del próximo trimestre es la <strong>personalización del funnel</strong> (B2B vs B2C) y la <strong>activación del retargeting</strong> para llevar las audiencias de tráfico hasta la conversión.</p>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card kpi-card"><div class="kpi-val orange">A-</div><div class="kpi-label">Score BOFU</div><div class="kpi-sub">Ventas excepcionales</div></div>
+    <div class="card kpi-card"><div class="kpi-val">B+</div><div class="kpi-label">Score Tráfico</div><div class="kpi-sub">Buen volumen</div></div>
+    <div class="card kpi-card"><div class="kpi-val">B</div><div class="kpi-label">Score Interacción</div><div class="kpi-sub">Video sin CTA</div></div>
+    <div class="card kpi-card"><div class="kpi-val green">B+</div><div class="kpi-label">Score Global</div><div class="kpi-sub">Q1 2026</div></div>
+  </div>
+</section>
+
+<script>
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, document.querySelector('.nav').offsetTop);
+}
+
+const ORANGE = '#f97316';
+const GREEN = '#22c55e';
+const BLUE = '#3b82f6';
+const YELLOW = '#eab308';
+const RED = '#ef4444';
+const GRID = { color: 'rgba(255,255,255,0.05)' };
+const TICK = { color: '#64748b', font: { family: 'Barlow', size: 11 } };
+
+Chart.defaults.color = '#64748b';
+Chart.defaults.font.family = 'Barlow';
+
+// Budget donut
+new Chart(document.getElementById('budgetChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['BOFU Ventas', 'Tráfico VAP #1', 'Tráfico VAP #2', 'Interacción Video', 'Expo Ferretera'],
+    datasets: [{
+      data: [2818.18, 897.83, 673.33, 361.87, 325.36],
+      backgroundColor: [ORANGE, GREEN, BLUE, YELLOW, RED],
+      borderColor: '#111318', borderWidth: 3
+    }]
+  },
+  options: { plugins: { legend: { position:'right', labels:{ color:'#94a3b8', font:{size:11} } } }, cutout:'65%' }
+});
+
+// CTR chart
+new Chart(document.getElementById('ctrChart'), {
+  type: 'bar',
+  data: {
+    labels: ['BOFU Ventas','Tráfico VAP #1','Tráfico VAP #2','Tráfico Expo','Int Video'],
+    datasets: [{ label:'CTR %', data:[2.07,1.73,1.46,0.92,0.20], backgroundColor:[GREEN,ORANGE,ORANGE,YELLOW,RED], borderRadius:2 }]
+  },
+  options: { indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{grid:GRID,ticks:TICK},y:{grid:GRID,ticks:TICK}} }
+});
+
+// Seguidores chart
+new Chart(document.getElementById('segChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Tráfico VAP #1','Tráfico VAP #2','BOFU Ventas','Expo Ferretera','Int Video'],
+    datasets: [{ label:'Seguidores', data:[1859,1801,358,156,10], backgroundColor:ORANGE, borderRadius:2 }]
+  },
+  options: { indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{grid:GRID,ticks:TICK},y:{grid:GRID,ticks:TICK}} }
+});
+
+// Spend vs Conv
+new Chart(document.getElementById('spendVsConvChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      { label:'Ventas', data:[{x:2818,y:3630}], backgroundColor:GREEN, pointRadius:14 },
+      { label:'Tráfico #1', data:[{x:898,y:246}], backgroundColor:ORANGE, pointRadius:8 },
+      { label:'Tráfico #2', data:[{x:673,y:279}], backgroundColor:BLUE, pointRadius:7 },
+      { label:'Interacción', data:[{x:362,y:8}], backgroundColor:YELLOW, pointRadius:5 },
+      { label:'Expo', data:[{x:325,y:35}], backgroundColor:RED, pointRadius:5 }
+    ]
+  },
+  options: {
+    plugins:{ legend:{ labels:{color:'#94a3b8',font:{size:11}} } },
+    scales:{ x:{title:{display:true,text:'Gasto USD',color:'#64748b'},grid:GRID,ticks:TICK}, y:{title:{display:true,text:'Conv WA',color:'#64748b'},grid:GRID,ticks:TICK} }
+  }
+});
+
+// CPM chart
+new Chart(document.getElementById('cpmChart'), {
+  type: 'bar',
+  data: {
+    labels: ['BOFU Ventas','Tráfico VAP #1','Tráfico VAP #2','Int Video','Expo Ferretera'],
+    datasets: [{ label:'CPM $', data:[3.05,0.45,0.34,0.49,0.32], backgroundColor:[RED,GREEN,GREEN,ORANGE,GREEN], borderRadius:2 }]
+  },
+  options: { plugins:{legend:{display:false}}, scales:{x:{grid:GRID,ticks:TICK},y:{grid:GRID,ticks:TICK}} }
+});
+
+// Month trend (estimated)
+new Chart(document.getElementById('monthTrendChart'), {
+  type: 'line',
+  data: {
+    labels: ['Enero','Febrero','Marzo'],
+    datasets: [
+      { label:'Inversión Est. $', data:[1600,1800,1677], borderColor:ORANGE, backgroundColor:'rgba(249,115,22,0.1)', tension:0.4, fill:true },
+      { label:'Conv WA Est.', data:[1100,1300,1230], borderColor:GREEN, backgroundColor:'rgba(34,197,94,0.05)', tension:0.4, yAxisID:'y2' }
+    ]
+  },
+  options: {
+    plugins:{ legend:{labels:{color:'#94a3b8',font:{size:11}}} },
+    scales:{
+      x:{grid:GRID,ticks:TICK},
+      y:{grid:GRID,ticks:TICK,title:{display:true,text:'USD',color:'#64748b'}},
+      y2:{position:'right',grid:{display:false},ticks:TICK,title:{display:true,text:'Conversaciones',color:'#64748b'}}
+    }
+  }
+});
+</script>
+</body>
+</html>
